@@ -102,7 +102,7 @@ public class OperationsApplicationService {
   batchRepository.save(newBatch);
   InventoryProduct current=productRepository.findById(productId,actor.role()).orElseThrow(()->new DomainException("Producto inexistente"));
   productRepository.save(current.withStockAdjustment(quantity),actor.role());
-  event("Lote registrado",id,"Inventory & FEFO",actor,"SUCCESS","Ingreso de "+quantity+" unidades",actor.role());return NullNode.getInstance();
+  event("Lote recibido",id,"Inventory & FEFO",actor,"SUCCESS","Ingreso de "+quantity+" unidades",actor.role());return NullNode.getInstance();
  }
  private JsonNode createShipment(JsonNode input,AuthenticatedUser actor){
   supervisor(actor);String clientId=text(input.path("clientId"));ObjectNode client=store.get("clients",clientId);
@@ -151,7 +151,7 @@ public class OperationsApplicationService {
    batch.put("quantity",integer(batch.path("quantity"))+a.quantity());store.put("batches",batch);
   }
   shipmentRepository.save(updated);
-  event("Recepción registrada",id,"Traceability & Certification",actor,"SUCCESS",decision,"ALL");return NullNode.getInstance();
+  event("Recepción confirmada",id,"Traceability & Certification",actor,"SUCCESS",decision,"ALL");return NullNode.getInstance();
  }
  private JsonNode recordLoss(String batchId,int quantity,String cause,AuthenticatedUser actor){
   if(quantity<=0||cause.isBlank())throw new DomainException("Indica cantidad y causa de la merma");ObjectNode batch=store.get("batches",batchId);
